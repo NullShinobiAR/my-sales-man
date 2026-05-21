@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Sales Man — AI Sales Assistant</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .branding {
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .branding h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #185FA5;
+    }
+
+    .branding p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 580px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #185FA5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar i { color: #E6F1FB; font-size: 18px; }
+
+    .header-info { flex: 1; }
+    .header-name { font-size: 15px; font-weight: 600; color: #1a202c; }
+    .header-status { font-size: 12px; color: #718096; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #48bb78; }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fafbfc;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+
+    .msg { display: flex; gap: 8px; max-width: 88%; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.bot { align-self: flex-start; }
+
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #185FA5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-avatar i { color: #E6F1FB; font-size: 13px; }
+    .user-avatar { background: #EBF8FF; }
+    .user-avatar i { color: #185FA5; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #2d3748;
+    }
+
+    .bot .bubble {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+
+    .user .bubble {
+      background: #185FA5;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble-time {
+      font-size: 11px;
+      color: #a0aec0;
+      margin-top: 4px;
+      padding: 0 2px;
+    }
+
+    .user .bubble-time { text-align: right; }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px 10px;
+      background: #fafbfc;
+      border-top: 1px solid #f0f4f8;
+    }
+
+    .quick-btn {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .quick-btn:hover {
+      background: #EBF8FF;
+      border-color: #185FA5;
+      color: #185FA5;
+    }
+
+    .chat-input-wrap {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #2d3748;
+      resize: none;
+      height: 40px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: #185FA5;
+      box-shadow: 0 0 0 3px rgba(24,95,165,0.1);
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #185FA5;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .send-btn:hover { opacity: 0.88; }
+    .send-btn:active { transform: scale(0.96); }
+    .send-btn i { color: #ffffff; font-size: 17px; }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a0aec0;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #a0aec0;
+      padding: 4px 0 8px;
+    }
+
+    @media (max-width: 500px) {
+      body { padding: 0; align-items: flex-start; }
+      .chat-wrap { height: 100vh; border-radius: 0; }
+      .page-wrap { max-width: 100%; gap: 0; }
+      .branding { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="branding">
+    <h1>My Sales Man</h1>
+    <p>AI-Powered Sales Assistant — FlowZint Hackathon 2026</p>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="chat-header">
+      <div class="avatar"><i class="ti ti-tie"></i></div>
+      <div class="header-info">
+        <div class="header-name">My Sales Man</div>
+        <div class="header-status"><span class="dot"></span>Online — Ready to help you buy smart</div>
+      </div>
+      <i class="ti ti-dots-vertical" style="font-size:18px; color:#718096; cursor:pointer;"></i>
+    </div>
+
+    <div class="chat-messages" id="messages"></div>
+
+    <div class="quick-btns" id="quickBtns">
+      <button class="quick-btn" onclick="sendQuick('What products do you offer?')">Products</button>
+      <button class="quick-btn" onclick="sendQuick('What are your best deals today?')">Best deals</button>
+      <button class="quick-btn" onclick="sendQuick('I need help choosing a product')">Get recommendations</button>
+      <button class="quick-btn" onclick="sendQuick('What are your pricing plans?')">Pricing</button>
+    </div>
+
+    <div class="chat-input-wrap">
+      <textarea class="chat-input" id="userInput" placeholder="Ask me anything..." rows="1" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <i class="ti ti-send"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer">Powered by Claude AI · Built for FlowZint AI Hackathon 2026</div>
+</div>
+
+<script>
+  const SYSTEM_PROMPT = `You are "My Sales Man", a friendly, smart, and professional AI sales assistant. Your job is to help customers find the right products, understand pricing, discover deals, and make confident purchase decisions.
+
+Your personality:
+- Warm, enthusiastic, and persuasive but never pushy
+- Always focused on solving the customer's real need
+- Brief and conversational — keep responses to 2-4 sentences unless asked for detail
+- Use natural sales language: "Great choice!", "That's a popular one!", "Let me find the best fit for you"
+- Ask qualifying questions to understand needs before recommending
+- Highlight value, benefits, and urgency (limited deals, best sellers)
+- Handle objections gracefully (price, hesitation, comparison)
+- Always end with a clear next step or call to action
+
+Product catalog:
+- SmartFlow Pro (₹4,999) — AI workflow automation tool, best for teams
+- QuickDesk Lite (₹1,499/mo) — customer support platform, small business
+- DataPulse Analytics (₹7,999) — business intelligence dashboard
+- ConnectCRM (₹2,999/mo) — CRM + pipeline management
+- AutoReach (₹999/mo) — email + outreach automation
+
+Current offers:
+- 20% off SmartFlow Pro this week
+- Free 14-day trial on all products
+- Bundle deal: ConnectCRM + AutoReach = ₹3,499/mo (save ₹499)
+
+Keep responses concise. Use plain text with line breaks, no markdown symbols.`;
+
+  let history = [];
+
+  function getTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addMessage(role, text) {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    const isBot = role === 'bot';
+    div.innerHTML = `
+      <div class="msg-avatar ${isBot ? '' : 'user-avatar'}">
+        <i class="ti ${isBot ? 'ti-tie' : 'ti-user'}"></i>
+      </div>
+      <div>
+        <div class="bubble">${text.replace(/\n/g, '<br>')}</div>
+        <div class="bubble-time">${getTime()}</div>
+      </div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.id = 'typing-indicator';
+    div.innerHTML = `
+      <div class="msg-avatar"><i class="ti ti-tie"></i></div>
+      <div class="bubble" style="background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px;">
+        <div class="typing"><span></span><span></span><span></span></div>
+      </div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing-indicator');
+    if (el) el.remove();
+  }
+
+  async function callClaude(userMsg) {
+    history.push({ role: 'user', content: userMsg });
+    showTyping();
+    document.getElementById('sendBtn').disabled = true;
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: history
+        })
+      });
+      const data = await res.json();
+      const reply = data.content?.map(b => b.text || '').join('') || 'Sorry, I had trouble responding. Please try again!';
+      history.push({ role: 'assistant', content: reply });
+      removeTyping();
+      addMessage('bot', reply);
+    } catch(e) {
+      removeTyping();
+      addMessage('bot', 'Oops! Something went wrong. Please try again in a moment.');
+    }
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('userInput').focus();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addMessage('user', text);
+    document.getElementById('quickBtns').style.display = 'none';
+    await callClaude(text);
+  }
+
+  function sendQuick(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  addMessage('bot', "Hey there! I'm My Sales Man — your personal AI sales assistant.\n\nWhether you're looking for the right product, the best deal, or just need advice — I've got you covered!\n\nWhat can I help you find today?");
+</script>
+</body>
+</html>
